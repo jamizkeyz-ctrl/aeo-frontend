@@ -7,7 +7,11 @@
  * an entity match.
  */
 
-export const SITE_URL = "https://pulseflowaeo.com";
+// The apex 308s to www at the Vercel edge, so www is the host that actually
+// serves. This constant feeds every canonical tag, sitemap URL, JSON-LD @id
+// and OG url — pointing it at the apex told engines the canonical version of
+// each page lived at a URL that immediately redirects elsewhere.
+export const SITE_URL = "https://www.pulseflowaeo.com";
 export const SITE_NAME = "PulseFlow AEO";
 export const TWITTER = "@pulseflowaeo";
 export const CONTACT_EMAIL = "admin@pulseflowaeo.com";

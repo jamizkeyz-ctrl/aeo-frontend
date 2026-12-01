@@ -24,7 +24,7 @@ export default function BestAeoToolsBlog() {
       "name": "PulseFlow AEO",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://pulseflowaeo.com/logo.png"
+        "url": "https://www.pulseflowaeo.com/logo.png"
       }
     },
     "datePublished": "2026-01-15",

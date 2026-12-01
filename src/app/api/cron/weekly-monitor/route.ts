@@ -108,7 +108,7 @@ export async function GET(req: NextRequest) {
 
           if (recipientEmail && resend) {
             try {
-              const reportUrl = `https://pulseflowaeo.com/?report=${jobId}`;
+              const reportUrl = `https://www.pulseflowaeo.com/?report=${jobId}`;
               const { error: resendErr } = await resend.emails.send({
                 from: "PulseFlow AEO Intelligence <reports@pulseflowaeo.com>",
                 to: recipientEmail,

@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps) {
     openGraph: {
       title: `${article.title} | PulseFlow AEO`,
       description: article.directAnswer,
-      url: `https://pulseflowaeo.com/resources/${resolvedParams.slug}`,
+      url: `https://www.pulseflowaeo.com/resources/${resolvedParams.slug}`,
       siteName: "PulseFlow AEO",
       images: [
         {
@@ -94,7 +94,7 @@ export default async function ResourcePage({ params }: PageProps) {
     "name": "PulseFlow AEO",
     "operatingSystem": "All",
     "applicationCategory": "BusinessApplication",
-    "url": "https://pulseflowaeo.com",
+    "url": "https://www.pulseflowaeo.com",
     "description": article.directAnswer,
     "offers": {
       "@type": "Offer",

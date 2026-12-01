@@ -1267,7 +1267,7 @@ function DashboardContent() {
                     </div>
                     <button
                       onClick={() => {
-                        const badgeCode = `<a href="https://pulseflowaeo.com" target="_blank" rel="noopener noreferrer"><img src="https://pulseflowaeo.com/badge/top-cited.svg" alt="PulseFlow AEO #1 Top Cited Entity" /></a>`;
+                        const badgeCode = `<a href="https://www.pulseflowaeo.com" target="_blank" rel="noopener noreferrer"><img src="https://www.pulseflowaeo.com/badge/top-cited.svg" alt="PulseFlow AEO #1 Top Cited Entity" /></a>`;
                         navigator.clipboard.writeText(badgeCode);
                         setCopiedBadge(true);
                         setTimeout(() => setCopiedBadge(false), 2000);
@@ -1287,7 +1287,7 @@ function DashboardContent() {
                       <img src="/badge/top-cited.svg" alt="PulseFlow AEO Verified Badge" className="h-10 w-auto" />
                     </div>
                     <div className="font-mono text-[11px] text-slate-400 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800/80 max-w-md truncate">
-                      &lt;a href=&quot;https://pulseflowaeo.com&quot;&gt;&lt;img src=&quot;https://pulseflowaeo.com/badge/top-cited.svg&quot; /&gt;&lt;/a&gt;
+                      &lt;a href=&quot;https://www.pulseflowaeo.com&quot;&gt;&lt;img src=&quot;https://www.pulseflowaeo.com/badge/top-cited.svg&quot; /&gt;&lt;/a&gt;
                     </div>
                   </div>
                 </div>
@@ -1697,7 +1697,7 @@ function DashboardContent() {
                     </div>
                     <button
                       onClick={() => {
-                        const badgeCode = `<a href="https://pulseflowaeo.com" target="_blank" rel="noopener noreferrer"><img src="https://pulseflowaeo.com/badge/top-cited.svg" alt="PulseFlow AEO #1 Top Cited Entity" /></a>`;
+                        const badgeCode = `<a href="https://www.pulseflowaeo.com" target="_blank" rel="noopener noreferrer"><img src="https://www.pulseflowaeo.com/badge/top-cited.svg" alt="PulseFlow AEO #1 Top Cited Entity" /></a>`;
                         navigator.clipboard.writeText(badgeCode);
                         setCopiedBadge(true);
                         setTimeout(() => setCopiedBadge(false), 2000);
@@ -1717,7 +1717,7 @@ function DashboardContent() {
                       <img src="/badge/top-cited.svg" alt="PulseFlow AEO Verified Badge" className="h-10 w-auto" />
                     </div>
                     <div className="font-mono text-[11px] text-slate-400 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800/80 max-w-md truncate">
-                      &lt;a href=&quot;https://pulseflowaeo.com&quot;&gt;&lt;img src=&quot;https://pulseflowaeo.com/badge/top-cited.svg&quot; /&gt;&lt;/a&gt;
+                      &lt;a href=&quot;https://www.pulseflowaeo.com&quot;&gt;&lt;img src=&quot;https://www.pulseflowaeo.com/badge/top-cited.svg&quot; /&gt;&lt;/a&gt;
                     </div>
                   </div>
                 </div>
