@@ -59,6 +59,24 @@ const AI_ENGINES = [
   { id: "google", name: "Google AI Overviews", badge: "Google", color: "text-purple-400 border-purple-500/30 bg-purple-950/40" }
 ];
 
+/**
+ * With "All Answer Engines" selected every prompt appears once per engine, so
+ * the table shows four identical-looking rows with different verdicts. This
+ * badge is the only thing that says which engine produced which result.
+ */
+function EngineBadge({ engine }: { engine?: string }) {
+  const match = AI_ENGINES.find((e) => e.id === (engine || "").toLowerCase());
+  return (
+    <span
+      className={`whitespace-nowrap rounded border px-2 py-1 text-[11px] font-bold ${
+        match?.color || "border-slate-700 bg-slate-800/60 text-slate-400"
+      }`}
+    >
+      {match?.name || engine || "General"}
+    </span>
+  );
+}
+
 const PRESET_BENCHMARKS = [
   {
     title: "Linear vs Jira",
@@ -503,6 +521,26 @@ function DashboardContent() {
       };
     });
   }, [rawHeadToHead, selectedEngine]);
+
+  // The engine reports share_of_voice_percentage per brand, independently: it
+  // is the share of prompts in which that brand appeared. Both brands can
+  // therefore score 100%, and a "share" that reads 100/100 cannot tell a
+  // dominant brand from an invisible one. So the headline number is now a
+  // real share - each brand's presence normalised against the pair, summing
+  // to 100 - and the raw mention rate is kept underneath it, where it is
+  // honest and still useful.
+  const voiceShare = useMemo(() => {
+    const a = Number(summaryData?.brand_a_summary?.share_of_voice_percentage ?? 0) || 0;
+    const b = Number(summaryData?.brand_b_summary?.share_of_voice_percentage ?? 0) || 0;
+    const total = a + b;
+    if (total <= 0) {
+      return { a: null as number | null, b: null as number | null, aRate: a, bRate: b };
+    }
+    // b is derived from a so the two always add to exactly 100 - rounding each
+    // separately can print 50% and 51%.
+    const aShare = Math.round((a / total) * 100);
+    return { a: aShare as number | null, b: (100 - aShare) as number | null, aRate: a, bRate: b };
+  }, [summaryData]);
 
   const isCompareReport = summaryData && (summaryData.brand_a_summary || summaryData.head_to_head_prompts);
 
@@ -1126,13 +1164,19 @@ function DashboardContent() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-5xl font-black text-white">
-                    {summaryData.brand_a_summary?.share_of_voice_percentage ?? 0}%
+                    {voiceShare.a === null ? "\u2014" : `${voiceShare.a}%`}
                   </span>
                   <span className="text-xs text-slate-400 font-semibold">Share of Voice</span>
                 </div>
-                <div className="text-xs text-slate-400 border-t border-slate-800 pt-3 flex justify-between">
-                  <span>Direct Wins:</span>
-                  <strong className="text-indigo-300 font-bold">{summaryData.brand_a_wins || 0} prompts</strong>
+                <div className="space-y-1.5 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                  <div className="flex justify-between">
+                    <span>Mention rate:</span>
+                    <strong className="font-bold text-slate-300">{voiceShare.aRate}% of answers</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Direct Wins:</span>
+                    <strong className="text-indigo-300 font-bold">{summaryData.brand_a_wins || 0} prompts</strong>
+                  </div>
                 </div>
               </div>
 
@@ -1155,16 +1199,29 @@ function DashboardContent() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-5xl font-black text-white">
-                    {summaryData.brand_b_summary?.share_of_voice_percentage ?? 0}%
+                    {voiceShare.b === null ? "\u2014" : `${voiceShare.b}%`}
                   </span>
                   <span className="text-xs text-slate-400 font-semibold">Share of Voice</span>
                 </div>
-                <div className="text-xs text-slate-400 border-t border-slate-800 pt-3 flex justify-between">
-                  <span>Direct Wins:</span>
-                  <strong className="text-emerald-300 font-bold">{summaryData.brand_b_wins || 0} prompts</strong>
+                <div className="space-y-1.5 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                  <div className="flex justify-between">
+                    <span>Mention rate:</span>
+                    <strong className="font-bold text-slate-300">{voiceShare.bRate}% of answers</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Direct Wins:</span>
+                    <strong className="text-emerald-300 font-bold">{summaryData.brand_b_wins || 0} prompts</strong>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <p className="-mt-2 text-xs leading-relaxed text-slate-500">
+              <strong className="text-slate-400">Share of Voice</strong> is each brand&apos;s
+              presence measured against the other, so the two always total 100%.{" "}
+              <strong className="text-slate-400">Mention rate</strong> is the share of answers
+              that named the brand at all &mdash; both brands can score 100% there.
+            </p>
 
             {/* TAB SELECTOR */}
             <div className="no-print border-b border-slate-800 flex gap-8">
@@ -1202,6 +1259,7 @@ function DashboardContent() {
                     <thead>
                       <tr className="border-b border-slate-800 text-slate-400 uppercase text-xs">
                         <th className="py-3.5 px-4">PROMPT EVALUATED</th>
+                        {selectedEngine === "all" && <th className="py-3.5 px-4">ENGINE</th>}
                         <th className="py-3.5 px-4">{summaryData.brand_a_summary?.target_brand || brandA}</th>
                         <th className="py-3.5 px-4">{summaryData.brand_b_summary?.target_brand || brandB}</th>
                         <th className="py-3.5 px-4">WINNER</th>
@@ -1211,6 +1269,11 @@ function DashboardContent() {
                       {filteredHeadToHead.map((item: any, idx: number) => (
                         <tr key={idx} className="hover:bg-slate-950/50">
                           <td className="py-4 px-4 font-medium text-slate-200">{item.prompt}</td>
+                          {selectedEngine === "all" && (
+                            <td className="py-4 px-4">
+                              <EngineBadge engine={item.engine} />
+                            </td>
+                          )}
                           <td className="py-4 px-4">
                             {item.brand_a_mentioned ? (
                               <span className="px-2.5 py-1 bg-indigo-950 text-indigo-400 border border-indigo-800 text-xs font-bold rounded">
@@ -1645,6 +1708,7 @@ function DashboardContent() {
                       <thead>
                         <tr className="border-b border-slate-800 text-slate-400 uppercase text-xs">
                           <th className="py-3.5 px-4">PROMPT EVALUATED</th>
+                          {selectedEngine === "all" && <th className="py-3.5 px-4">ENGINE</th>}
                           <th className="py-3.5 px-4">STATUS</th>
                           <th className="py-3.5 px-4">RANK</th>
                           <th className="py-3.5 px-4">TOP COMPETITOR</th>
@@ -1655,6 +1719,11 @@ function DashboardContent() {
                         {filteredPrompts.map((item: any, idx: number) => (
                           <tr key={idx} className="hover:bg-slate-950/50">
                             <td className="py-4 px-4 font-medium text-slate-200">{item.prompt}</td>
+                            {selectedEngine === "all" && (
+                              <td className="py-4 px-4">
+                                <EngineBadge engine={item.engine} />
+                              </td>
+                            )}
                             <td className="py-4 px-4">
                               {item.brand_mentioned || item.mentioned ? (
                                 <span className="px-2.5 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 text-xs font-bold rounded">
