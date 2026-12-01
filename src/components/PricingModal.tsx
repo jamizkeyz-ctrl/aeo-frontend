@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Check, Zap, Crown, X, Loader2, Sparkles, ShieldCheck, UserCheck, AlertCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase";
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -70,24 +69,16 @@ export default function PricingModal({
         throw new Error("Unable to load Paystack payment gateway. Please check your network connection.");
       }
 
-      // Standalone sync function to avoid passing async callbacks into Paystack setup
+      // The browser does NOT grant the plan. It used to write tier and
+      // audits_limit straight to profiles with the anon key, which meant any
+      // signed-in user could run the same statement in DevTools and upgrade
+      // themselves for free. Provisioning now happens only in the Paystack
+      // webhook, from the amount Paystack actually captured.
+      //
+      // All this does is wait briefly for the webhook to land, then re-read
+      // the profile so the UI catches up.
       const finalizeUpgrade = async () => {
-        if (userId) {
-          try {
-            const supabase = createClient();
-            await supabase
-              .from("profiles")
-              .update({
-                tier: plan,
-                audits_limit: plan === "agency" ? 99999 : 50,
-                audits_used: 0,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", userId);
-          } catch (err: any) {
-            console.error("Profile sync error:", err);
-          }
-        }
+        await new Promise((r) => setTimeout(r, 2500));
         setLoadingPlan(null);
         onSuccess();
         onClose();

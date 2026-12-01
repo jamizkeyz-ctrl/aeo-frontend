@@ -48,10 +48,8 @@ import AuthModal from "@/components/AuthModal";
 import PricingModal from "@/components/PricingModal";
 import PulseCitationLogo from "@/components/PulseCitationLogo";
 
-const API_BASE_URL = 
-  process.env.NEXT_PUBLIC_API_BASE_URL || 
-  process.env.NEXT_PUBLIC_API_URL || 
-  "https://pulseflow-aeo-backend.onrender.com";
+// The audit engine is no longer called from the browser. /api/audit holds
+// the engine key, verifies the session and enforces the quota server-side.
 
 const AI_ENGINES = [
   { id: "all", name: "All Answer Engines", badge: "Aggregate" },
@@ -282,7 +280,7 @@ function DashboardContent() {
 
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/aeo/jobs/${jobId}`);
+        const res = await fetch(`/api/audit/${jobId}`, { cache: "no-store" });
         if (!res.ok) return;
 
         const data = await res.json();
@@ -341,35 +339,42 @@ function DashboardContent() {
     const cat = customPayload ? customPayload.category : category;
     const currentMode = customPayload ? (customPayload.isCompare ? "compare" : "single") : mode;
 
-    const endpoint = currentMode === "compare" 
-      ? "/api/v1/aeo/compare-audit"
-      : "/api/v1/aeo/batch-audit";
-
+    // user_id is intentionally absent: /api/audit reads it from the verified
+    // session, so an audit can no longer be attributed to someone else.
     const payload = currentMode === "compare"
-      ? { 
-          brand_a_name: bA, 
-          brand_a_domain: dA, 
-          brand_b_name: bB, 
-          brand_b_domain: dB, 
+      ? {
+          mode: "compare",
+          brand_a_name: bA,
+          brand_a_domain: dA,
+          brand_b_name: bB,
+          brand_b_domain: dB,
           category: cat,
-          user_id: user?.id || null 
         }
-      : { 
-          target_brand: bA, 
-          target_domain: dA, 
+      : {
+          mode: "single",
+          target_brand: bA,
+          target_domain: dA,
           category: cat,
-          user_id: user?.id || null 
         };
 
     try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Failed to start audit job.");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        // The quota is now enforced on the server; surface its verdict.
+        if (res.status === 402) {
+          setStatus("idle");
+          setIsPricingOpen(true);
+          return;
+        }
+        throw new Error(data?.error || "Failed to start audit job.");
+      }
       setJobId(data.job_id);
       router.push(`?report=${data.job_id}`);
     } catch (err: any) {
